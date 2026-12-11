@@ -51,7 +51,7 @@ func TypeOf(pass *analysis.Pass, pkg, name string) types.Type {
 
 // MethodOf returns a method which has given name in the type.
 func MethodOf(typ types.Type, name string) *types.Func {
-	switch typ := typ.(type) {
+	switch typ := unalias(typ).(type) {
 	case *types.Named:
 		for i := 0; i < typ.NumMethods(); i++ {
 			if f := typ.Method(i); f.Name() == name {
@@ -138,7 +138,7 @@ func HasField(s *types.Struct, f *types.Var) bool {
 // Field calls itself recursively with
 // an underlying type or an element type of pointer.
 func Field(t types.Type, name string) (int, *types.Var) {
-	switch t := t.(type) {
+	switch t := unalias(t).(type) {
 	case *types.Pointer:
 		return Field(t.Elem(), name)
 	case *types.Named:
